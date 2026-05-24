@@ -1,1 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#010409"/>
+<title>Trade Log · Thiago</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:#010409;color:#f0f6fc;font-family:'DM Mono',monospace;min-height:100vh;padding-bottom:80px;}
+  .bb{font-family:'Bebas Neue',sans-serif;}
 
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#0d1117,#161b22);border-bottom:1px solid #21262d;padding:14px 16px;position:sticky;top:0;z-index:100;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:4px;color:#c7d2fe;line-height:1;}
+  .logo-sub{font-size:10px;color:#6b7280;letter-spacing:2px;margin-top:2px;}
+  .btn-csv{background:#0d2818;border:1px solid #10b981;border-radius:6px;color:#10b981;padding:7px 12px;font-size:11px;cursor:pointer;font-family:'DM Mono',monospace;}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0d1117;border-top:1px solid #21262d;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;border:none;background:transparent;color:#6b7280;font-size:9px;letter-spacing:1px;cursor:pointer;font-family:'DM Mono',monospace;gap:3px;text-transform:uppercase;}
+  .nav-btn.active{color:#a5b4fc;}
+  .nav-btn .nav-icon{font-size:18px;}
+
+  /* CONTENT */
+  .content{max-width:600px;margin:0 auto;padding:16px 12px;}
+
+  /* CARD */
+  .card{background:#0d1117;border:1px solid #21262d;border-radius:12px;padding:16px;margin-bottom:14px;}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:#818cf8;margin-bottom:12px;}
+
+  /* KPI GRID */
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .kpi-card{background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:14px;}
+  .kpi-label{font-size:9px;color:#6b7280;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+  .kpi-value{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;}
+  .kpi-sub{font-size:9px;color:#6b7280;margin-top:3px;}
+
+  /* PROGRESS BAR */
+  .progress-wrap{height:6px;background:#21262d;border-radius:3px;overflow:hidden;}
+  .progress-bar{height:6px;border-radius:3px;transition:width .4s;}
+
+  /* FORM */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .form-full{grid-column:1/-1;}
+  label.lbl{font-size:9px;color:#6b7280;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;display:block;}
+  input,select,textarea{background:#0d1117;border:1px solid #21262d;border-radius:8px;color:#f0f6fc;padding:10px 12px;font-size:14px;outline:none;width:100%;font-family:'DM Mono',monospace;}
+  textarea{resize:vertical;line-height:1.7;}
+  input[type=number]{-moz-appearance:textfield;}
+  select option{background:#0d1117;}
+  .btn-primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);border:none;border-radius:8px;color:#fff;padding:13px 24px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;width:100%;margin-top:12px;}
+  .btn-add-rule{background:#4f46e5;border:none;border-radius:8px;color:#fff;padding:10px 16px;font-family:'Bebas Neue',sans-serif;font-size:20px;cursor:pointer;flex-shrink:0;}
+
+  /* TRADE CARD */
+  .trade-card{background:#0d1117;border-radius:10px;padding:13px 14px;margin-bottom:9px;border:1px solid #21262d;border-left:3px solid #6b7280;}
+  .trade-card.win{border-color:#064e3b;border-left-color:#10b981;}
+  .trade-card.loss{border-color:#3b0a0a;border-left-color:#ef4444;}
+  .trade-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+  .trade-asset{font-size:15px;color:#e0e7ff;font-weight:500;}
+  .trade-pnl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;}
+  .trade-meta{font-size:10px;color:#6b7280;}
+  .trade-notes{font-size:10px;color:#818cf8;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .btn-delete{background:transparent;border:none;color:#374151;font-size:18px;cursor:pointer;padding:0 0 0 8px;flex-shrink:0;}
+
+  /* FILTER CHIPS */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .chip{background:transparent;border:1px solid #21262d;border-radius:20px;color:#6b7280;padding:5px 12px;font-size:10px;cursor:pointer;font-family:'DM Mono',monospace;}
+  .chip.active{background:#1e1b4b;border-color:#4f46e5;color:#a5b4fc;}
+
+  /* SHIFT CARDS */
+  .shift-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .shift-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:14px;}
+
+  /* ALERT MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-box{background:#1c0a0a;border:2px solid #ef4444;border-radius:16px;padding:28px 24px;max-width:340px;text-align:center;}
+  .btn-danger{background:#ef4444;border:none;border-radius:8px;color:#fff;padding:11px 28px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;margin-top:16px;}
+
+  /* COLORS */
+  .green{color:#10b981;} .red{color:#ef4444;} .gray{color:#9ca3af;} .indigo{color:#818cf8;} .yellow{color:#fbbf24;}
+
+  /* RULE ROW */
+  .rule-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #161b22;}
+  .rule-row:last-child{border-bottom:none;}
+
+  /* PLAN HISTORY */
+  .plan-day{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #161b22;}
+  .plan-day:last-child{border-bottom:none;}
+
+  /* EQUITY SVG */
+  .equity-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
+  /* EMPTY */
+  .empty{text-align:center;padding:48px 16px;color:#6b7280;}
+  .empty-icon{font-size:40px;margin-bottom:8px;}
+
+  @media(min-width:500px){
+    .kpi-grid{grid-template-columns:repeat(4,1fr);}
+    .form-grid{grid-template-columns:repeat(3,1fr);}
+    .shift-grid{grid-template-columns:repeat(3,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ALERT MODAL -->
+<div class="modal-bg" id="alertModal" style="display:none;">
+  <div class="modal-box">
+    <div style="font-size:48px;">🛑</div>
+    <div class="bb" style="font-size:26px;color:#ef4444;letter-spacing:3px;margin-top:8px;">STOP DIÁRIO ATINGIDO</div>
+    <div style="font-size:13px;color:#9ca3af;margin-top:10px;line-height:1.7;">
+      Você atingiu o limite de perda diária de <span id="alertLoss" style="color:#ef4444;"></span>.<br/>
+      Pare de operar hoje. Proteja seu capital.
+    </div>
+    <button class="btn-danger" onclick="document.getElementById('alertModal').style.display='none'">ENTENDIDO</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="logo">TRADE LOG</div>
+      <div class="logo-sub">THIAGO HENRIQUE MORAES · <span id="headerDate"></span></div>
+    </div>
+    <button class="btn-csv" onclick="exportCSV()">⬇ CSV</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+  <div id="tab-dashboard"></div>
+  <div id="tab-journal" style="display:none;"></div>
+  <div id="tab-stats" style="display:none;"></div>
+  <div id="tab-metas" style="display:none;"></div>
+  <div id="tab-planejamento" style="display:none;"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard',this)">
+    <span class="nav-icon">🏠</span>Dashboard
+  </button>
+  <button class="nav-btn" data-tab="journal" onclick="switchTab('journal',this)">
+    <span class="nav-icon">📓</span>Diário
+  </button>
+  <button class="nav-btn" data-tab="stats" onclick="switchTab('stats',this)">
+    <span class="nav-icon">📊</span>Stats
+  </button>
+  <button class="nav-btn" data-tab="metas" onclick="switchTab('metas',this)">
+    <span class="nav-icon">🎯</span>Metas
+  </button>
+  <button class="nav-btn" data-tab="planejamento" onclick="switchTab('planejamento',this)">
+    <span class="nav-icon">📝</span>Plano
+  </button>
+</nav>
+
+<script>
+// ─── STATE ───────────────────────────────────────────
+let trades = [];
+let metas  = { dailyPnl:"", monthlyPnl:"", maxTrades:"", maxDailyLoss:"" };
+let rules  = [];
+let planos = {};
+let filterType = "Todos";
+let currentTab = "dashboard";
+
+const ASSET_TYPES = ["Cripto","Ações","ETFs","Futuros de Índices","Futuros de Commodities","Forex"];
+const EMOTIONS    = ["😊 Calmo","😤 Impulsivo","😰 Ansioso","😎 Confiante","😶 Neutro","😡 Frustrado"];
+
+// ─── UTILS ───────────────────────────────────────────
+const today     = () => new Date().toISOString().slice(0,10);
+const thisMonth = () => new Date().toISOString().slice(0,7);
+const fmtUSD    = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'}).format(v??0);
+const pnlColor  = v => v>0?"#10b981":v<0?"#ef4444":"#9ca3af";
+const sign      = v => v>=0?"+":"";
+const getShift  = t => { if(!t) return "noite"; const h=parseInt(t); return h>=6&&h<12?"manha":h>=12&&h<18?"tarde":"noite"; };
+const shiftLabel= s => s==="manha"?"🌅 Manhã (6h–12h)":s==="tarde"?"☀️ Tarde (12h–18h)":"🌙 Noite (18h–00h)";
+
+// ─── STORAGE ─────────────────────────────────────────
+function save() {
+  localStorage.setItem('tl_trades', JSON.stringify(trades));
+  localStorage.setItem('tl_metas',  JSON.stringify(metas));
+  localStorage.setItem('tl_rules',  JSON.stringify(rules));
+  localStorage.setItem('tl_planos', JSON.stringify(planos));
+}
+function load() {
+  try { const t=localStorage.getItem('tl_trades'); if(t) trades=JSON.parse(t); } catch(e){}
+  try { const m=localStorage.getItem('tl_metas');  if(m) metas=JSON.parse(m);  } catch(e){}
+  try { const r=localStorage.getItem('tl_rules');  if(r) rules=JSON.parse(r);  } catch(e){}
+  try { const p=localStorage.getItem('tl_planos'); if(p) planos=JSON.parse(p); } catch(e){}
+}
+
+// ─── COMPUTED ─────────────────────────────────────────
+function todayTrades()  { return trades.filter(t=>t.date===today()); }
+function todayPnl()     { return todayTrades().reduce((a,t)=>a+t.pnl,0); }
+function monthTrades()  { return trades.filter(t=>t.date.startsWith(thisMonth())); }
+function monthPnl()     { return monthTrades().reduce((a,t)=>a+t.pnl,0); }
+function filteredTrades(){ return filterType==="Todos"?trades:trades.filter(t=>t.type===filterType); }
+
+function calcStreak() {
+  const byDay={};
+  trades.forEach(t=>{ if(!byDay[t.date])byDay[t.date]=0; byDay[t.date]+=t.pnl; });
+  const days=Object.entries(byDay).sort((a,b)=>b[0].localeCompare(a[0]));
+  if(!days.length) return {count:0,type:"—"};
+  const pos=days[0][1]>=0;
+  let count=0;
+  for(const [,pnl] of days){ if((pnl>=0)===pos) count++; else break; }
+  return {count,type:pos?"positivo":"negativo"};
+}
+
+function calcStats(src) {
+  const wins=src.filter(t=>t.result==="Win").length;
+  const losses=src.filter(t=>t.result==="Loss").length;
+  const totalPnl=src.reduce((a,t)=>a+t.pnl,0);
+  const winRate=src.length?((wins/src.length)*100).toFixed(1):0;
+  const avgWin=wins?src.filter(t=>t.result==="Win").reduce((a,t)=>a+t.pnl,0)/wins:0;
+  const avgLoss=losses?Math.abs(src.filter(t=>t.result==="Loss").reduce((a,t)=>a+t.pnl,0)/losses):0;
+  const rr=avgLoss?(avgWin/avgLoss).toFixed(2):"—";
+  // curve
+  const byDate={};
+  [...src].reverse().forEach(t=>{ if(!byDate[t.date])byDate[t.date]=0; byDate[t.date]+=t.pnl; });
+  let cum=0;
+  const curve=Object.entries(byDate).map(([date,pnl])=>{ cum+=pnl; return {date,pnl,cumulative:cum}; });
+  // shifts
+  const shifts={manha:{wins:0,losses:0,pnl:0,trades:0},tarde:{wins:0,losses:0,pnl:0,trades:0},noite:{wins:0,losses:0,pnl:0,trades:0}};
+  src.forEach(t=>{ const s=getShift(t.time); shifts[s].trades++; shifts[s].pnl+=t.pnl; if(t.result==="Win")shifts[s].wins++; if(t.result==="Loss")shifts[s].losses++; });
+  // byType
+  const byType={};
+  ASSET_TYPES.forEach(tp=>{ const trs=src.filter(t=>t.type===tp); byType[tp]={pnl:trs.reduce((a,t)=>a+t.pnl,0),count:trs.length}; });
+  // byEmotion
+  const byEmotion={};
+  src.forEach(t=>{ if(t.emotion){ if(!byEmotion[t.emotion])byEmotion[t.emotion]={pnl:0,trades:0}; byEmotion[t.emotion].pnl+=t.pnl; byEmotion[t.emotion].trades++; } });
+  return {wins,losses,total:src.length,totalPnl,winRate,avgWin,avgLoss,rr,curve,shifts,byType,byEmotion};
+}
+
+// ─── HTML HELPERS ────────────────────────────────────
+function progressBar(value,max,color){
+  const pct=max>0?Math.min(100,Math.abs(value/max)*100):0;
+  return `<div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;background:${color||'#4f46e5'};"></div></div>`;
+}
+function kpiCard(label,value,color,sub){
+  return `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value" style="color:${color||'#f0f6fc'}">${value}</div>${sub?`<div class="kpi-sub">${sub}</div>`:''}</div>`;
+}
+
+// ─── EXPORT CSV ──────────────────────────────────────
+function exportCSV(){
+  if(!trades.length){ alert("Nenhum trade para exportar."); return; }
+  const h=["Data","Horário","Ativo","Tipo","Direção","Entrada","Saída","Qtd","Resultado","PnL (USD)","Emoção","Notas"];
+  const rows=trades.map(t=>[t.date,t.time||"",t.asset,t.type,t.direction,t.entry||"",t.exit||"",t.qty||"",t.result,t.pnl,t.emotion||"",`"${(t.notes||"").replace(/"/g,"'")}"`]);
+  const csv=[h,...rows].map(r=>r.join(";")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=`trades_thiago_${today()}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── ADD TRADE ────────────────────────────────────────
+function addTrade(){
+  const asset=document.getElementById('f_asset').value.trim();
+  const pnlVal=document.getElementById('f_pnl').value;
+  if(!asset||pnlVal===""){alert("Preencha Ativo e P&L."); return;}
+  const pnl=parseFloat(pnlVal);
+  const trade={
+    id:Date.now(), date:document.getElementById('f_date').value,
+    time:document.getElementById('f_time').value,
+    asset, type:document.getElementById('f_type').value,
+    direction:document.getElementById('f_direction').value,
+    entry:document.getElementById('f_entry').value,
+    exit:document.getElementById('f_exit').value,
+    qty:document.getElementById('f_qty').value,
+    result:document.getElementById('f_result').value,
+    pnl, emotion:document.getElementById('f_emotion').value,
+    notes:document.getElementById('f_notes').value,
+  };
+  trades.unshift(trade);
+  save();
+  // clear
+  ['f_asset','f_entry','f_exit','f_qty','f_pnl','f_notes','f_time'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=""; });
+  document.getElementById('f_emotion').value="";
+  // check stop
+  const newPnl=todayPnl();
+  if(metas.maxDailyLoss && newPnl<=-Math.abs(parseFloat(metas.maxDailyLoss))){
+    document.getElementById('alertLoss').textContent=fmtUSD(parseFloat(metas.maxDailyLoss));
+    document.getElementById('alertModal').style.display='flex';
+  }
+  renderAll();
+}
+
+function deleteTrade(id){
+  if(!confirm("Remover este trade?")) return;
+  trades=trades.filter(t=>t.id!==id);
+  save(); renderAll();
+}
+
+function addRule(){
+  const el=document.getElementById('newRule');
+  const v=el.value.trim();
+  if(!v) return;
+  rules.push(v); el.value="";
+  save(); renderAll();
+}
+function deleteRule(i){ rules.splice(i,1); save(); renderAll(); }
+
+function saveMetas(){
+  metas={
+    dailyPnl:document.getElementById('m_daily').value,
+    monthlyPnl:document.getElementById('m_monthly').value,
+    maxTrades:document.getElementById('m_maxTrades').value,
+    maxDailyLoss:document.getElementById('m_maxLoss').value,
+  };
+  save(); renderAll();
+  const btn=document.getElementById('btnSaveMetas');
+  btn.textContent="✔ SALVO!"; setTimeout(()=>btn.textContent="SALVAR METAS",1500);
+}
+
+function savePlano(){
+  const v=document.getElementById('planoText').value;
+  planos[today()]=v; save();
+  const btn=document.getElementById('btnSavePlano');
+  btn.textContent="✔ SALVO!"; setTimeout(()=>btn.textContent="SALVAR PLANO",1500);
+}
+
+// ─── RENDER FUNCTIONS ─────────────────────────────────
+function renderDashboard(){
+  const td=todayPnl(), mp=monthPnl(), str=calcStreak();
+  const src=filteredTrades(), st=calcStats(src);
+  const dGoal=metas.dailyPnl?parseFloat(metas.dailyPnl):0;
+  const mGoal=metas.monthlyPnl?parseFloat(metas.monthlyPnl):0;
+  const mxLoss=metas.maxDailyLoss?parseFloat(metas.maxDailyLoss):0;
+  const todayCount=todayTrades().length;
+
+  let html=`
+  <div class="kpi-grid">
+    ${kpiCard("P&L HOJE",sign(td)+fmtUSD(td),pnlColor(td),`${todayCount} trade(s)`)}
+    ${kpiCard("P&L MÊS",sign(mp)+fmtUSD(mp),pnlColor(mp),`${monthTrades().length} trade(s)`)}
+    ${kpiCard("STREAK",str.count+"d",str.type==="positivo"?"#10b981":"#ef4444",str.type)}
+    ${kpiCard("WIN RATE",st.winRate+"%",parseFloat(st.winRate)>=50?"#10b981":"#ef4444",`${st.total} trades`)}
+  </div>`;
+
+  if(dGoal||mGoal||mxLoss){
+    html+=`<div class="card"><div class="section-title">PROGRESSO DAS METAS</div>`;
+    if(dGoal){
+      const pct=Math.min(100,(td/dGoal)*100);
+      html+=`<div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span style="color:#9ca3af;">🎯 Meta Diária</span>
+          <span style="color:${pnlColor(td)}">${sign(td)}${fmtUSD(td)} / ${fmtUSD(dGoal)}</span>
+        </div>
+        ${progressBar(td,dGoal,pct>=100?"#10b981":"#4f46e5")}
+        <div style="font-size:9px;color:#6b7280;margin-top:4px;">${Math.max(0,pct).toFixed(0)}% da meta diária</div>
+      </div>`;
+    }
+    if(mGoal){
+      const pct=Math.min(100,(mp/mGoal)*100);
+      html+=`<div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span style="color:#9ca3af;">📅 Meta Mensal</span>
+          <span style="color:${pnlColor(mp)}">${sign(mp)}${fmtUSD(mp)} / ${fmtUSD(mGoal)}</span>
+        </div>
+        ${progressBar(mp,mGoal,pct>=100?"#10b981":"#7c3aed")}
+        <div style="font-size:9px;color:#6b7280;margin-top:4px;">${Math.max(0,pct).toFixed(0)}% da meta mensal</div>
+      </div>`;
+    }
+    if(mxLoss){
+      const lost=Math.abs(Math.min(0,td));
+      html+=`<div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+          <span style="color:#9ca3af;">🛑 Stop Diário</span>
+          <span style="color:#ef4444">${fmtUSD(lost)} / ${fmtUSD(mxLoss)}</span>
+        </div>
+        ${progressBar(lost,mxLoss,"#ef4444")}
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+
+  if(rules.length){
+    html+=`<div class="card"><div class="section-title">✅ CHECKLIST PRÉ-TRADE</div>`;
+    rules.forEach((r,i)=>{
+      html+=`<div class="rule-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:16px;height:16px;border:1px solid #374151;border-radius:4px;flex-shrink:0;"></div>
+          <span style="font-size:13px;color:#d1d5db;">${r}</span>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  html+=`<div class="card"><div class="section-title">📝 PLANO DO DIA</div>
+    <div style="font-size:13px;color:${planos[today()]?"#d1d5db":"#6b7280"};line-height:1.7;white-space:pre-wrap;">${planos[today()]||"Nenhum plano para hoje. Vá até a aba Plano para adicionar."}</div>
+  </div>`;
+
+  document.getElementById('tab-dashboard').innerHTML=html;
+}
+
+function renderJournal(){
+  const src=filteredTrades();
+  let html=`
+  <div class="card">
+    <div class="section-title">+ REGISTRAR TRADE</div>
+    <div class="form-grid">
+      <div><label class="lbl">Data</label><input type="date" id="f_date" value="${today()}"/></div>
+      <div><label class="lbl">Horário</label><input type="time" id="f_time"/></div>
+      <div><label class="lbl">Ativo</label><input type="text" id="f_asset" placeholder="BTC, AAPL..."/></div>
+      <div><label class="lbl">Tipo</label><select id="f_type">${ASSET_TYPES.map(t=>`<option>${t}</option>`).join("")}</select></div>
+      <div><label class="lbl">Direção</label><select id="f_direction"><option>LONG</option><option>SHORT</option></select></div>
+      <div><label class="lbl">Resultado</label><select id="f_result"><option>Win</option><option>Loss</option><option>Breakeven</option></select></div>
+      <div><label class="lbl">Entrada ($)</label><input type="number" id="f_entry" placeholder="0.00"/></div>
+      <div><label class="lbl">Saída ($)</label><input type="number" id="f_exit" placeholder="0.00"/></div>
+      <div><label class="lbl">Qtd.</label><input type="number" id="f_qty" placeholder="0"/></div>
+      <div><label class="lbl">P&L ($)</label><input type="number" id="f_pnl" placeholder="+10.00 ou -5.00"/></div>
+      <div class="form-full"><label class="lbl">Estado Emocional</label><select id="f_emotion"><option value="">—</option>${EMOTIONS.map(e=>`<option>${e}</option>`).join("")}</select></div>
+      <div class="form-full"><label class="lbl">Motivo / Setup</label><input type="text" id="f_notes" placeholder="Ex: rompimento de resistência..."/></div>
+    </div>
+    <button class="btn-primary" onclick="addTrade()">ADICIONAR TRADE</button>
+  </div>
+
+  <div class="chips">
+    ${["Todos",...ASSET_TYPES].map(f=>`<button class="chip${filterType===f?" active":""}" onclick="setFilter('${f}')">${f}</button>`).join("")}
+  </div>`;
+
+  if(!src.length){
+    html+=`<div class="empty"><div class="empty-icon">📋</div><div class="bb" style="font-size:18px;letter-spacing:2px;">NENHUM TRADE</div></div>`;
+  } else {
+    src.forEach(t=>{
+      html+=`<div class="trade-card ${t.result==="Win"?"win":t.result==="Loss"?"loss":""}">
+        <div class="trade-header">
+          <div>
+            <div class="trade-asset">${t.asset}</div>
+            <div class="trade-meta">${t.date}${t.time?" · "+t.time:""} · ${t.type} · ${t.direction}</div>
+            ${t.emotion?`<div style="font-size:10px;color:#fbbf24;margin-top:2px;">${t.emotion}</div>`:""}
+            ${t.notes?`<div class="trade-notes">${t.notes}</div>`:""}
+          </div>
+          <div style="display:flex;align-items:center;">
+            <div class="trade-pnl" style="color:${pnlColor(t.pnl)}">${sign(t.pnl)}${fmtUSD(t.pnl)}</div>
+            <button class="btn-delete" onclick="deleteTrade(${t.id})">✕</button>
+          </div>
+        </div>
+        ${t.entry||t.exit?`<div class="trade-meta" style="margin-top:4px;">${t.entry?"$"+t.entry:"—"} → ${t.exit?"$"+t.exit:"—"}${t.qty?" · Qtd: "+t.qty:""}</div>`:""}
+      </div>`;
+    });
+  }
+  document.getElementById('tab-journal').innerHTML=html;
+}
+
+function renderStats(){
+  const src=filteredTrades(), st=calcStats(src);
+  const maxCurve=st.curve.length?Math.max(...st.curve.map(c=>Math.abs(c.cumulative)),0.01):1;
+
+  let html=`
+  <div class="chips">
+    ${["Todos",...ASSET_TYPES].map(f=>`<button class="chip${filterType===f?" active":""}" onclick="setFilter('${f}')">${f}</button>`).join("")}
+  </div>
+  <div class="kpi-grid">
+    ${kpiCard("P&L TOTAL",sign(st.totalPnl)+fmtUSD(st.totalPnl),pnlColor(st.totalPnl))}
+    ${kpiCard("WIN RATE",st.winRate+"%",parseFloat(st.winRate)>=50?"#10b981":"#ef4444")}
+    ${kpiCard("TRADES",st.total,"#818cf8")}
+    ${kpiCard("WINS/LOSSES",st.wins+" / "+st.losses)}
+    ${kpiCard("MÉDIA WIN",fmtUSD(st.avgWin),"#10b981")}
+    ${kpiCard("MÉDIA LOSS",fmtUSD(st.avgLoss),"#ef4444")}
+    ${kpiCard("RISK/REWARD","1:"+st.rr,"#fbbf24")}
+  </div>`;
+
+  // Equity curve
+  html+=`<div class="card"><div class="section-title">CURVA DE EQUITY</div>`;
+  if(st.curve.length<2){
+    html+=`<div style="color:#6b7280;text-align:center;padding:32px;">Registre mais trades para ver a curva.</div>`;
+  } else {
+    const W=Math.max(320,st.curve.length*60), H=150;
+    const pts=st.curve.map((c,i)=>({
+      x:20+i*(W-40)/Math.max(st.curve.length-1,1),
+      y:H/2-(c.cumulative/maxCurve)*(H/2-15),
+      c
+    }));
+    const d=pts.map((p,i)=>`${i===0?"M":"L"}${p.x},${p.y}`).join(" ");
+    const area=`${d} L${pts[pts.length-1].x},${H/2} L${pts[0].x},${H/2} Z`;
+    html+=`<div class="equity-wrap"><svg width="${W}" height="${H}" style="display:block;">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4f46e5" stop-opacity=".35"/>
+        <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+      </linearGradient></defs>
+      <line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#21262d" stroke-width="1"/>
+      <path d="${area}" fill="url(#g1)"/>
+      <path d="${d}" fill="none" stroke="#4f46e5" stroke-width="2"/>
+      ${pts.map(p=>`
+        <circle cx="${p.x}" cy="${p.y}" r="3" fill="${p.c.cumulative>=0?"#10b981":"#ef4444"}"/>
+        <text x="${p.x}" y="${H-4}" text-anchor="middle" font-size="8" fill="#6b7280">${p.c.date.slice(5)}</text>
+        <text x="${p.x}" y="${p.y-6}" text-anchor="middle" font-size="8" fill="${p.c.cumulative>=0?"#10b981":"#ef4444"}">${sign(p.c.cumulative)}${p.c.cumulative.toFixed(2)}</text>
+      `).join("")}
+    </svg></div>`;
+  }
+  html+=`</div>`;
+
+  // Shifts
+  html+=`<div class="card"><div class="section-title">ANÁLISE POR TURNO</div><div class="shift-grid">`;
+  ["manha","tarde","noite"].forEach(s=>{
+    const sh=st.shifts[s];
+    const wr=sh.trades?((sh.wins/sh.trades)*100).toFixed(0):0;
+    html+=`<div class="shift-card">
+      <div style="font-size:12px;color:#c7d2fe;margin-bottom:8px;">${shiftLabel(s)}</div>
+      <div class="bb" style="font-size:24px;color:${pnlColor(sh.pnl)};margin-bottom:4px;">${sign(sh.pnl)}${fmtUSD(sh.pnl)}</div>
+      <div style="font-size:10px;color:#6b7280;">${sh.trades} trades · ${wr}% WR</div>
+      <div style="font-size:10px;color:#6b7280;">${sh.wins}W · ${sh.losses}L</div>
+      <div style="margin-top:8px;">${progressBar(sh.wins,sh.trades,"#10b981")}</div>
+    </div>`;
+  });
+  html+=`</div><div style="font-size:9px;color:#6b7280;margin-top:8px;">* Registre o horário do trade para ver esta análise</div></div>`;
+
+  // By type
+  const maxTypeAbs=Math.max(...ASSET_TYPES.map(tp=>Math.abs(st.byType[tp].pnl)),0.01);
+  html+=`<div class="card"><div class="section-title">P&L POR TIPO DE ATIVO</div>`;
+  ASSET_TYPES.forEach(tp=>{
+    const d=st.byType[tp]; if(!d.count) return;
+    html+=`<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+        <span style="color:#9ca3af;">${tp} <span style="color:#6b7280;">(${d.count})</span></span>
+        <span class="bb" style="font-size:15px;color:${pnlColor(d.pnl)}">${sign(d.pnl)}${fmtUSD(d.pnl)}</span>
+      </div>
+      ${progressBar(d.pnl,maxTypeAbs,d.pnl>=0?"#10b981":"#ef4444")}
+    </div>`;
+  });
+  html+=`</div>`;
+
+  // By emotion
+  const emoEntries=Object.entries(st.byEmotion).sort((a,b)=>b[1].pnl-a[1].pnl);
+  if(emoEntries.length){
+    const maxEmoAbs=Math.max(...emoEntries.map(([,d])=>Math.abs(d.pnl)),0.01);
+    html+=`<div class="card"><div class="section-title">P&L POR ESTADO EMOCIONAL</div>`;
+    emoEntries.forEach(([emo,d])=>{
+      html+=`<div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+          <span style="color:#9ca3af;">${emo} <span style="color:#6b7280;">(${d.trades})</span></span>
+          <span class="bb" style="font-size:15px;color:${pnlColor(d.pnl)}">${sign(d.pnl)}${fmtUSD(d.pnl)}</span>
+        </div>
+        ${progressBar(d.pnl,maxEmoAbs,d.pnl>=0?"#10b981":"#ef4444")}
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  document.getElementById('tab-stats').innerHTML=html;
+}
+
+function renderMetas(){
+  const todayCount=todayTrades().length;
+  const mx=metas.maxTrades?parseInt(metas.maxTrades):0;
+  let html=`
+  <div class="card">
+    <div class="section-title">🎯 CONFIGURAR METAS</div>
+    <div class="form-grid">
+      <div><label class="lbl">Meta Diária ($)</label><input type="number" id="m_daily" placeholder="Ex: 20.00" value="${metas.dailyPnl}"/><div style="font-size:9px;color:#6b7280;margin-top:3px;">Ganho alvo/dia</div></div>
+      <div><label class="lbl">Meta Mensal ($)</label><input type="number" id="m_monthly" placeholder="Ex: 300.00" value="${metas.monthlyPnl}"/><div style="font-size:9px;color:#6b7280;margin-top:3px;">Ganho alvo/mês</div></div>
+      <div><label class="lbl">Máx. Trades/Dia</label><input type="number" id="m_maxTrades" placeholder="Ex: 5" value="${metas.maxTrades}"/><div style="font-size:9px;color:#6b7280;margin-top:3px;">Limite de operações</div></div>
+      <div><label class="lbl">Stop Diário ($)</label><input type="number" id="m_maxLoss" placeholder="Ex: 15.00" value="${metas.maxDailyLoss}" style="color:#ef4444;"/><div style="font-size:9px;color:#6b7280;margin-top:3px;">Alerta ao atingir</div></div>
+    </div>
+    <button class="btn-primary" id="btnSaveMetas" onclick="saveMetas()">SALVAR METAS</button>
+  </div>`;
+
+  if(mx){
+    html+=`<div class="card">
+      <div class="section-title">TRADES HOJE</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+        <span style="color:#9ca3af;">Realizados</span>
+        <span style="color:${todayCount>=mx?"#ef4444":"#10b981"}">${todayCount} / ${mx}</span>
+      </div>
+      ${progressBar(todayCount,mx,todayCount>=mx?"#ef4444":"#4f46e5")}
+      ${todayCount>=mx?`<div style="margin-top:8px;font-size:12px;color:#ef4444;">⚠️ Limite de trades diários atingido!</div>`:""}
+    </div>`;
+  }
+
+  html+=`<div class="card">
+    <div class="section-title">✅ REGRAS DO MEU TRADING</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <input type="text" id="newRule" placeholder="Ex: Nunca operar contra a tendência..." style="flex:1;" onkeydown="if(event.key==='Enter')addRule()"/>
+      <button class="btn-add-rule" onclick="addRule()">+</button>
+    </div>
+    ${rules.length===0?`<div style="color:#6b7280;font-size:12px;">Adicione suas regras. Elas aparecem no Dashboard como checklist.</div>`
+    :rules.map((r,i)=>`<div class="rule-row">
+      <span style="font-size:13px;color:#d1d5db;">✔ ${r}</span>
+      <button onclick="deleteRule(${i})" style="background:transparent;border:none;color:#374151;cursor:pointer;font-size:16px;">✕</button>
+    </div>`).join("")}
+  </div>`;
+
+  document.getElementById('tab-metas').innerHTML=html;
+}
+
+function renderPlanejamento(){
+  const sortedDays=Object.entries(planos).filter(([d,v])=>d!==today()&&v).sort((a,b)=>b[0].localeCompare(a[0]));
+  let html=`
+  <div class="card">
+    <div class="section-title">📝 PLANO DIÁRIO — ${today()}</div>
+    <textarea id="planoText" rows="10" placeholder="Escreva seu plano:\n\n• Ativos que vou observar\n• Setups que procuro\n• Nível de risco do dia\n• Metas específicas\n• Estado mental">${planos[today()]||""}</textarea>
+    <div style="font-size:9px;color:#6b7280;margin-top:6px;">Aparece no Dashboard</div>
+    <button class="btn-primary" id="btnSavePlano" onclick="savePlano()">SALVAR PLANO</button>
+  </div>
+  <div class="card">
+    <div class="section-title">HISTÓRICO DE PLANOS</div>
+    ${sortedDays.length===0?`<div style="color:#6b7280;font-size:12px;">Nenhum plano anterior registrado.</div>`
+    :sortedDays.map(([d,v])=>{
+      const dp=trades.filter(t=>t.date===d).reduce((a,t)=>a+t.pnl,0);
+      const dc=trades.filter(t=>t.date===d).length;
+      return `<div class="plan-day">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:12px;color:#818cf8;">${d}</span>
+          <span style="font-size:12px;color:${pnlColor(dp)}">${sign(dp)}${fmtUSD(dp)} · ${dc} trades</span>
+        </div>
+        <div style="font-size:12px;color:#6b7280;white-space:pre-wrap;line-height:1.6;">${v}</div>
+      </div>`;
+    }).join("")}
+  </div>`;
+  document.getElementById('tab-planejamento').innerHTML=html;
+}
+
+// ─── NAV ─────────────────────────────────────────────
+function switchTab(tab, btn){
+  currentTab=tab;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  ['dashboard','journal','stats','metas','planejamento'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+function setFilter(f){
+  filterType=f;
+  if(currentTab==='journal') renderJournal();
+  if(currentTab==='stats') renderStats();
+}
+
+function renderAll(){
+  if(currentTab==='dashboard')     renderDashboard();
+  if(currentTab==='journal')       renderJournal();
+  if(currentTab==='stats')         renderStats();
+  if(currentTab==='metas')         renderMetas();
+  if(currentTab==='planejamento')  renderPlanejamento();
+}
+
+// ─── INIT ─────────────────────────────────────────────
+document.getElementById('headerDate').textContent=today();
+load();
+renderAll();
+</script>
+</body>
+</html>
